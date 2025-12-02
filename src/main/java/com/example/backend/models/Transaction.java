@@ -1,5 +1,7 @@
 package com.example.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.example.backend.enums.TxStatus;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.vladmihalcea.hibernate.type.json.JsonType;
@@ -20,6 +22,7 @@ import java.time.OffsetDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,6 +30,7 @@ public class Transaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "network_id", nullable = false, foreignKey = @ForeignKey(name = "fk_tx_network"))
+    @JsonIgnore
     private Network network;
 
     @Column(name = "tx_hash", columnDefinition = "text", nullable = false)
@@ -44,6 +48,7 @@ public class Transaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fee_asset_id", foreignKey = @ForeignKey(name = "fk_tx_fee_asset"))
+    @JsonIgnore
     private Asset feeAsset;
 
     @Column(name = "fee_amount", precision = 78, scale = 0)

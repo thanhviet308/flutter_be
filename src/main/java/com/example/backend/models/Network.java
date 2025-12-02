@@ -1,6 +1,7 @@
 package com.example.backend.models;
 
 import com.example.backend.enums.NetworkType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,6 +14,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Network {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,4 +35,7 @@ public class Network {
 
     @Column(name = "explorer_baseurl", columnDefinition = "text")
     private String explorerBaseurl;
+
+    @Column(name = "logo_url", columnDefinition = "text")
+    private String logoUrl;
 }

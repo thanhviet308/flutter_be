@@ -19,16 +19,51 @@ public class WalletService {
         this.users = users;
     }
 
-    public List<Wallet> listByUser(Long userId) {
-        if (!users.existsById(userId)) {
-            throw new ResourceNotFound("User not found: " + userId);
-        }
+    public List<Wallet> listByUser(Long userId, String requesterEmail) {
+        User user = users.findById(userId).orElseThrow(() -> new ResourceNotFound("User not found: " + userId));
+        assertUserOwnership(user, requesterEmail);
         return wallets.findByUserId(userId);
     }
 
-    public Wallet create(Long userId, Wallet w) {
+    public Wallet create(Long userId, Wallet w, String requesterEmail) {
         User user = users.findById(userId).orElseThrow(() -> new ResourceNotFound("User not found: " + userId));
+        assertUserOwnership(user, requesterEmail);
         w.setUser(user);
+        // Không lưu private key theo yêu cầu bảo mật
+        w.setEncryptedPriv(null);
         return wallets.save(w);
+    }
+
+    public Wallet update(Long walletId, String requesterEmail, String name, com.example.backend.enums.WalletMode mode) {
+        Wallet wallet = wallets.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFound("Wallet not found: " + walletId));
+        assertUserOwnership(wallet.getUser(), requesterEmail);
+        if (name != null && !name.isBlank()) {
+            wallet.setName(name);
+        }
+        if (mode != null) {
+            wallet.setMode(mode);
+        }
+        // Không lưu private key
+        wallet.setEncryptedPriv(null);
+        return wallets.save(wallet);
+    }
+
+    public void delete(Long walletId, String requesterEmail) {
+        Wallet wallet = wallets.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFound("Wallet not found: " + walletId));
+        assertUserOwnership(wallet.getUser(), requesterEmail);
+        wallets.delete(wallet);
+    }
+
+    private void assertUserOwnership(User user, String requesterEmail) {
+        if (requesterEmail == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Forbidden: unauthenticated");
+        }
+        if (!user.getEmail().equals(requesterEmail)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                String.format("Forbidden: user email mismatch. Expected: %s, Got: %s", user.getEmail(), requesterEmail)
+            );
+        }
     }
 }

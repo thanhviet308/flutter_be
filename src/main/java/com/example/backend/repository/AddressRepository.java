@@ -11,4 +11,6 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
     Optional<Address> findByNetworkAndAddress(Network network, String address);
 
     List<Address> findByWalletId(Long walletId);
+
+    List<Address> findByWalletUserId(Long userId);
 }

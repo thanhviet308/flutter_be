@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface PriceRepository extends JpaRepository<Price, Long> {
     List<Price> findByAssetId(Long assetId);
+
+    List<Price> findByAssetIdAndCurrency(Long assetId, String currency);
 }

@@ -2,6 +2,7 @@ package com.example.backend.controller;
 
 import com.example.backend.models.User;
 import com.example.backend.service.AuthService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.ResponseEntity;
@@ -21,13 +22,13 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<User> register(@RequestBody RegisterRequest req) {
+    public ResponseEntity<User> register(@Valid @RequestBody RegisterRequest req) {
         User u = authService.register(req.email(), req.password(), req.displayName());
         return ResponseEntity.ok(u);
     }
 
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody LoginRequest req) {
+    public Map<String, String> login(@Valid @RequestBody LoginRequest req) {
         String token = authService.login(req.email(), req.password());
         return Map.of("token", token);
     }

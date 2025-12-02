@@ -1,0 +1,69 @@
+// ERD Schema cho Quản lý Tài khoản Số
+// Sử dụng trên https://dbdiagram.io
+
+Table users {
+  id bigint [pk, increment]
+  email varchar(255) [not null, unique]
+  display_name varchar(120)
+  password_hash varchar(255)
+  created_at timestamptz [default: `now()`]
+}
+
+Table wallets {
+  id bigint [pk, increment]
+  user_id bigint [not null, ref: > users.id]
+  name varchar(120)
+  mode varchar(20) [not null, default: 'WATCH']
+  public_key text
+  encrypted_priv text
+  created_at timestamptz [default: `now()`]
+}
+
+Table networks {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  chain_id bigint [not null]
+  network_type varchar(20) [not null]
+  native_symbol varchar(16)
+  explorer_baseurl text
+  logo_url text
+}
+
+Table addresses {
+  id bigint [pk, increment]
+  wallet_id bigint [not null, ref: > wallets.id]
+  network_id bigint [not null, ref: > networks.id]
+  address text [not null]
+  label varchar(120)
+}
+
+Table assets {
+  id bigint [pk, increment]
+  network_id bigint [not null, ref: > networks.id]
+  asset_type varchar(20) [not null]
+  contract_addr text
+  symbol varchar(40)
+  name varchar(200)
+  decimals integer
+  token_standard varchar(20)
+  is_native boolean [not null, default: false]
+  metadata jsonb
+}
+
+Table address_balances {
+  id bigint [pk, increment]
+  address_id bigint [not null, ref: > addresses.id]
+  asset_id bigint [not null, ref: > assets.id]
+  quantity decimal(78, 0) [not null]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table prices {
+  id bigint [pk, increment]
+  asset_id bigint [not null, ref: > assets.id]
+  currency varchar(10) [not null]
+  price decimal(38, 18) [not null]
+  source varchar(60)
+  as_of timestamptz
+}
+
